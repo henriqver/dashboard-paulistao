@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Futebol Paulista</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.383.0"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
     <style>
         .plat-bg-instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
@@ -415,6 +415,95 @@
                 </div>
             </div>
 
+            <!-- NOVO: Destaques automáticos -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center text-violet-600">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">Destaques do período</p>
+                            <p class="text-xs text-slate-500"><span class="intel-period-label">—</span></p>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div id="intel-insights" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                <button id="intel-insights-toggle" onclick="toggleAllInsights()" class="hidden text-xs font-bold text-indigo-600 hover:text-indigo-800"></button>
+            </div>
+
+            <!-- NOVO: Melhor post anterior x atual -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600">
+                            <i data-lucide="trophy" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">Melhor post: período anterior x atual</p>
+                            <p class="text-xs text-slate-500"><span class="intel-period-label">—</span></p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200/60"><button data-best="Todos" onclick="setBestFormatTab('Todos')" class="intel-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">Todos</button><button data-best="Vídeo" onclick="setBestFormatTab('Vídeo')" class="intel-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">Vídeo</button><button data-best="Carrossel" onclick="setBestFormatTab('Carrossel')" class="intel-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">Carrossel</button><button data-best="Imagem" onclick="setBestFormatTab('Imagem')" class="intel-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">Imagem</button></div>
+                </div>
+                <div id="best-post-compare"></div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <!-- NOVO: Hashtags -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-600">
+                            <i data-lucide="hash" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">Desempenho por hashtag</p>
+                            <p class="text-xs text-slate-500">Período atual, média por post e variação contra o anterior</p>
+                        </div>
+                    </div>
+                    
+                </div>
+                    <div id="intel-hashtags" class="overflow-x-auto"></div>
+                </div>
+
+                <!-- NOVO: Fora da curva -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600">
+                            <i data-lucide="activity" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">Fora da curva</p>
+                            <p class="text-xs text-slate-500">Comparado à mediana do próprio formato no período atual</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200/60"><button data-outlier="acima" onclick="setOutlierTab('acima')" class="intel-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">Acima</button><button data-outlier="abaixo" onclick="setOutlierTab('abaixo')" class="intel-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">Abaixo</button></div>
+                </div>
+                    <div id="intel-outliers" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- NOVO: Contribuição de cada rede -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
+                            <i data-lucide="layers" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">Contribuição de cada rede</p>
+                            <p class="text-xs text-slate-500">Os 10 maiores conteúdos do período atual, divididos por rede</p>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div id="intel-network-share" class="flex flex-wrap gap-2"></div>
+                <div class="h-96"><canvas id="chartNetworkContribution"></canvas></div>
+            </div>
+
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-6">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4">
                     <div class="flex items-center gap-2.5">
@@ -649,14 +738,14 @@
             let processed = 0;
             Array.from(files).forEach(file => {
                 const nome = file.name.toLowerCase();
-                let plataforma = nome.includes('facebook') ? 'facebook' : (nome.includes('tiktok') ? 'tiktok' : (nome.includes('twitter') || nome.includes(' x ') ? 'x' : 'instagram'));
-                let contaPadrao = nome.includes('copinha') ? 'Copinha' : (nome.includes('feminino') || nome.includes(' f ') ? 'Paulistão F' : (nome.includes('fpf') ? 'FPF' : 'Paulistão'));
+                let contaPadrao = detectAccountFromFileName(nome);
 
                 Papa.parse(file, {
                     header: true, skipEmptyLines: true,
                     complete: function(res) {
+                        let plataforma = detectPlatform(res.meta.fields || [], nome);
                         let posts = (plataforma === 'facebook' || plataforma === 'instagram') ? processMetaCSV(res, plataforma, contaPadrao) : processTikTokTwitterCSV(res, plataforma, contaPadrao);
-                        uploadedData[plataforma] = [...uploadedData[plataforma], ...posts];
+                        mergeIntoUploaded(plataforma, posts);
                         processed++;
                         if (processed === files.length) {
                             updateFiltersUI(); 
@@ -677,9 +766,9 @@
                 Papa.parse(url, {
                     download: true, header: true, skipEmptyLines: true,
                     complete: function(res) {
-                        let contaPadrao = nomeArquivo.toLowerCase().includes('copinha') ? 'Copinha' : (nomeArquivo.toLowerCase().includes('feminino') || nomeArquivo.toLowerCase().includes(' f ') ? 'Paulistão F' : (nomeArquivo.toLowerCase().includes('fpf') ? 'FPF' : 'Paulistão'));
+                        let contaPadrao = detectAccountFromFileName(nomeArquivo.toLowerCase());
                         let posts = (plataforma === 'facebook' || plataforma === 'instagram') ? processMetaCSV(res, plataforma, contaPadrao) : processTikTokTwitterCSV(res, plataforma, contaPadrao);
-                        uploadedData[plataforma] = [...uploadedData[plataforma], ...posts];
+                        mergeIntoUploaded(plataforma, posts);
                         resolve();
                     }
                 });
@@ -771,15 +860,129 @@
         }
 
         function safeParseInt(val) {
-            if (!val || val === '-' || val === 'N/A' || String(val).includes('erro')) return 0;
-            let str = String(val).toUpperCase().trim(); let mult = 1;
-            if(str.endsWith('K')) mult = 1000; if(str.endsWith('M')) mult = 1000000;
-            let num = parseFloat(str.replace(/[^0-9\.\,]/g, '').replace(',', '.'));
-            return isNaN(num) ? 0 : Math.round(num * mult);
+            if (val === null || val === undefined) return 0;
+            if (typeof val === 'number') return isNaN(val) ? 0 : Math.round(val);
+            let str = String(val).trim().toUpperCase();
+            if (!str || str === '-' || str === 'N/A' || str.includes('ERRO')) return 0;
+            let mult = 1;
+            if (/(K|MIL)$/.test(str)) mult = 1000;
+            else if (/(M|MI)$/.test(str)) mult = 1000000;
+            str = str.replace(/[^0-9.,]/g, '');
+            if (!str) return 0;
+            // Com sufixo (1,2K / 1.2K): o separador é decimal
+            if (mult > 1) return Math.round(parseFloat(str.replace(',', '.')) * mult) || 0;
+            // "1.234.567" ou "1,234,567" ou "1.234" → separador de milhar
+            if (/^\d{1,3}([.,]\d{3})+$/.test(str)) return parseInt(str.replace(/[.,]/g, ''), 10);
+            // "1.234,56" (pt-BR) ou "1,234.56" (en-US)
+            const lastSep = Math.max(str.lastIndexOf('.'), str.lastIndexOf(','));
+            if (lastSep >= 0) {
+                const intPart = str.slice(0, lastSep).replace(/[.,]/g, '');
+                const decPart = str.slice(lastSep + 1);
+                return Math.round(parseFloat(intPart + '.' + decPart)) || 0;
+            }
+            return parseInt(str, 10) || 0;
+        }
+
+        // ===== Datas: um único parser para todas as redes =====
+        // order: 'DMY' ou 'MDY' (detectado por arquivo em detectDateOrder)
+        function parseDateFlexible(raw, order) {
+            if (!raw) return new Date(0);
+            const str = String(raw).trim();
+            // ISO com hora (2026-10-15T18:00:00Z, 2026-10-15 18:00 +0000)
+            let iso = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?)?\s*(Z|[+-]\d{2}:?\d{2})?/i);
+            if (iso) {
+                const [, y, mo, d, h = '12', mi = '00', se = '00', tz] = iso;
+                const base = `${y}-${mo.padStart(2,'0')}-${d.padStart(2,'0')}T${h.padStart(2,'0')}:${mi}:${se}`;
+                if (tz) {
+                    const tzNorm = tz.toUpperCase() === 'Z' ? 'Z' : tz.replace(/^([+-]\d{2}):?(\d{2})$/, '$1:$2');
+                    const dt = new Date(base + tzNorm); if (!isNaN(dt)) return dt;
+                }
+                const dt = new Date(base); // sem fuso → horário local (evita "voltar um dia")
+                if (!isNaN(dt)) return dt;
+            }
+            // dd/mm/aaaa ou mm/dd/aaaa (com hora opcional)
+            let br = str.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:[\s,T]+(\d{1,2}):(\d{2}))?/);
+            if (br) {
+                let [, a, b, y, h = '12', mi = '00'] = br;
+                let day = a, month = b;
+                if (order === 'MDY') { day = b; month = a; }
+                if (parseInt(month, 10) > 12) { const t = day; day = month; month = t; }
+                const dt = new Date(`${y}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}T${h.padStart(2,'0')}:${mi}:00`);
+                if (!isNaN(dt)) return dt;
+            }
+            const fallback = new Date(str);
+            return isNaN(fallback) ? new Date(0) : fallback;
+        }
+
+        // Descobre se o arquivo usa dd/mm ou mm/dd olhando valores inequívocos (> 12)
+        function detectDateOrder(values, defaultOrder) {
+            let dmy = 0, mdy = 0;
+            values.forEach(v => {
+                const m = String(v || '').match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.]\d{4}/);
+                if (!m) return;
+                if (parseInt(m[1], 10) > 12) dmy++;
+                else if (parseInt(m[2], 10) > 12) mdy++;
+            });
+            if (dmy > mdy) return 'DMY';
+            if (mdy > dmy) return 'MDY';
+            return defaultOrder;
+        }
+
+        // ===== Identificador estável do post (mesmo post = mesmo ID em qualquer CSV) =====
+        function makeStablePostId(platform, url, desc, dateObj) {
+            const u = String(url || '').trim();
+            let m;
+            if ((m = u.match(/instagram\.com\/(?:[^\/]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i))) return `instagram:${m[1]}`;
+            if ((m = u.match(/(?:twitter|x)\.com\/[^\/]+\/status(?:es)?\/(\d+)/i))) return `x:${m[1]}`;
+            if ((m = u.match(/tiktok\.com\/.*?\/(?:video|photo)\/(\d+)/i))) return `tiktok:${m[1]}`;
+            if ((m = u.match(/[?&](?:story_fbid|fbid|v)=(\d+)/i))) return `facebook:${m[1]}`;
+            if ((m = u.match(/facebook\.com\/.*?\/(?:posts|videos|reel|reels|photos)\/(?:[^\/]+\/)?([A-Za-z0-9]+)/i))) return `facebook:${m[1]}`;
+            if (u) return `${platform}:${u.toLowerCase().replace(/^https?:\/\/(www\.|m\.)?/, '').replace(/[?#].*$/, '').replace(/\/$/, '')}`;
+            const d = dateObj && !isNaN(dateObj) ? dateObj.getTime() : 0;
+            return `${platform}:${cleanTextContent(desc).slice(0, 60)}:${d}`;
+        }
+
+        // Insere posts sem duplicar. Se o mesmo post vier em dois CSVs (exportações
+        // sobrepostas, GitHub + upload manual), fica a versão com números mais altos.
+        function mergeIntoUploaded(platform, posts) {
+            const byId = new Map(uploadedData[platform].map(p => [p.internalId, p]));
+            posts.forEach(p => {
+                const prev = byId.get(p.internalId);
+                if (!prev) { byId.set(p.internalId, p); return; }
+                const score = x => (x.views || 0) + (x.totalInteracoes || 0);
+                if (score(p) > score(prev)) byId.set(p.internalId, p);
+            });
+            uploadedData[platform] = Array.from(byId.values());
+        }
+
+        function detectPlatform(fields, fileName) {
+            const f = fields.map(x => String(x || '').trim().toLowerCase());
+            const has = name => f.includes(name.toLowerCase());
+            if (has('Tweet permalink') || has('Link do Tweet') || has('Tweet text') || has('Texto do Tweet') || has('Reposts')) return 'x';
+            if (has('Video Link') || has('Create Time') || has('Link para o vídeo') || has('Título do vídeo') || has('Video Title')) return 'tiktok';
+            if (has('Nome da Página')) return 'facebook';
+            if (has('Nome de usuário da conta')) return 'instagram';
+            const n = fileName.toLowerCase();
+            if (n.includes('facebook')) return 'facebook';
+            if (n.includes('tiktok')) return 'tiktok';
+            if (/(^|[^a-z])(x|twitter|tweets?)([^a-z]|$)/.test(n)) return 'x';
+            return 'instagram';
+        }
+
+        function detectAccountFromFileName(n) {
+            if (n.includes('copinha')) return 'Copinha';
+            if (n.includes('feminino') || /(^|[^a-z0-9])f([^a-z0-9]|$)/.test(n)) return 'Paulistão F';
+            if (n.includes('fpf')) return 'FPF';
+            return 'Paulistão';
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
         function processMetaCSV(results, platform, fallbackAccount) {
             const data = results.data; const parsedList = [];
+            const dateOrder = detectDateOrder(data.map(r => String(r['Horário de publicação'] || '').split(' ')[0]), 'MDY');
             data.forEach(row => {
                 if (!row['Horário de publicação']) return;
                 if (row['Data'] !== 'Total' && row['Data'] !== '-' && row['Data'] !== 'Total ') return;
@@ -789,13 +992,7 @@
                 let account = primaryAccount || standardizeAccountName(row['Nome de usuário da conta'] || row['Nome da Página'] || fallbackAccount);
                 let originFolder = standardizeAccountName(fallbackAccount);
 
-                let dateStrRaw = row['Horário de publicação'].split(' ')[0];
-                let dateObj = new Date(dateStrRaw);
-                if (isNaN(dateObj.getTime())) {
-                    let brMatch = dateStrRaw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-                    if (brMatch) dateObj = new Date(`${brMatch[3]}-${brMatch[2]}-${brMatch[1]}T12:00:00`);
-                }
-                if (isNaN(dateObj.getTime())) dateObj = new Date(0);
+                let dateObj = parseDateFlexible(row['Horário de publicação'], dateOrder);
                 
                 let rawType = String(row['Tipo de post'] || '').toLowerCase();
                 let type = rawType.includes('vídeo') || rawType.includes('reel') ? 'Vídeo' : (rawType.includes('carrossel') ? 'Carrossel' : 'Imagem');
@@ -809,7 +1006,7 @@
                 const tags = desc.match(/#[\wÀ-ÿ]+/g); if(tags) tags.forEach(t => hashtagsSet.add(t));
                 accountsSet.add(account);
                 
-                let internalId = Math.random().toString(36).substring(2, 10) + '_' + Date.now();
+                let internalId = makeStablePostId(platform, url, desc, dateObj);
 
                 parsedList.push({ internalId, platform, account, primaryAccount, originFolder, desc, url, type, views, likes, comments, shares, retweets, saves, totalInteracoes, date: dateObj });
             });
@@ -818,6 +1015,8 @@
 
         function processTikTokTwitterCSV(results, platform, fallbackAccount) {
             const data = results.data; const parsedList = [];
+            const getDateStr = row => row['Create Time'] || row['time'] || row['Data'] || row['Hora da publicação'] || row['Hora'] || '';
+            const dateOrder = detectDateOrder(data.map(getDateStr), 'MDY');
             data.forEach(row => {
                 let url = row['Link'] || row['Video Link'] || row['Tweet permalink'] || row['Postar link'] || row['Link para o vídeo'] || row['Link do Tweet'] || row['URL'] || '';
                 let rawDesc = row['Video Title'] || row['Tweet text'] || row['Texto'] || row['Texto do post'] || row['Título do vídeo'] || row['Texto do Tweet'] || '';
@@ -831,17 +1030,7 @@
                 let account = primaryAccount || standardizeAccountName(fallbackAccount);
                 let originFolder = standardizeAccountName(fallbackAccount);
                 
-                let dateObj = new Date(0);
-                if (dateStr) {
-                    let parsedDate = Date.parse(dateStr);
-                    if (!isNaN(parsedDate)) dateObj = new Date(parsedDate);
-                    else {
-                        let brMatch = dateStr.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-                        if (brMatch) dateObj = new Date(`${brMatch[3]}-${brMatch[2]}-${brMatch[1]}T12:00:00`);
-                        else dateObj = new Date(dateStr.replace(/-/g, '/'));
-                    }
-                }
-                if (isNaN(dateObj.getTime())) dateObj = new Date(0);
+                let dateObj = parseDateFlexible(dateStr, dateOrder);
 
                 let type = platform === 'tiktok' ? 'Vídeo' : 'Imagem';
                 let views = safeParseInt(row['Views'] || row['impressions'] || row['Visualizações de vídeo'] || row['Visualizações do vídeo'] || row['Impressões']);
@@ -854,7 +1043,8 @@
                 let totalInteracoes = likes + comments + shares + retweets + saves;
                 accountsSet.add(account);
 
-                let internalId = Math.random().toString(36).substring(2, 10) + '_' + Date.now();
+                const tags = desc.match(/#[\wÀ-ÿ]+/g); if (tags) tags.forEach(t => hashtagsSet.add(t));
+                let internalId = makeStablePostId(platform, url, desc, dateObj);
 
                 parsedList.push({ internalId, platform, account, primaryAccount, originFolder, desc, url, type, views, likes, comments, shares, retweets, saves, totalInteracoes, date: dateObj });
             });
@@ -862,7 +1052,7 @@
         }
 
         function updateFiltersUI() {
-            document.getElementById('hashtag-suggestions').innerHTML = Array.from(hashtagsSet).map(tag => `<option value="${tag}">`).join('');
+            document.getElementById('hashtag-suggestions').innerHTML = Array.from(hashtagsSet).map(tag => `<option value="${escapeHtml(tag)}">`).join('');
             document.getElementById('formatFilter').innerHTML = '<option value="Todos">Formatos</option>' + Array.from(typesSet).map(t => `<option value="${t}">${t}</option>`).join('');
 
             let accHtml = `
@@ -879,36 +1069,95 @@
                 <option value="fpf_plus">FPF+</option>
                 <option disabled>──────────</option>
             `;
-            Array.from(accountsSet).filter(a => !['paulistao', 'paulistao_f', 'copinha', 'fpf_oficial'].includes(a) && a.length < 30).sort().forEach(a => { accHtml += `<option value="${a}">@${a}</option>`; });
+            Array.from(accountsSet).filter(a => !['paulistao', 'paulistao_f', 'copinha', 'fpf_oficial'].includes(a) && a.length < 30).sort().forEach(a => { accHtml += `<option value="${escapeHtml(a)}">@${escapeHtml(a)}</option>`; });
             document.getElementById('accountFilter').innerHTML = accHtml;
         }
 
-        function generateIntelligentGroupKey(text, dateObj) {
-            let cleanText = cleanTextContent(text).replace(/\s+/g, '').substring(0, 50) || 'semtexto';
-            let dateStr = (dateObj && !isNaN(dateObj.getTime())) ? dateObj.getFullYear() + '-' + dateObj.getMonth() + '-' + dateObj.getDate() : '';
-            return cleanText + '_' + dateStr;
+        // ===== Agrupamento entre redes =====
+        // Normalização mais agressiva que cleanTextContent: remove entidades HTML (&amp;),
+        // links sem "http" (t.co, bit.ly), menções e hashtags, que variam de rede para rede.
+        function normalizeForMatch(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;/gi, "'")
+                .replace(/https?:\/\/\S+/gi, ' ')
+                .replace(/\b[\w-]+\.(?:com|co|ly|me|gg|br|net|org|link)(?:\/\S*)?/gi, ' ')
+                .replace(/[@#][\wÀ-ÿ.]+/g, ' ')
+                .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        const STOPWORDS = new Set(['que','para','com','uma','dos','das','nos','nas','por','mais','esta','esse','essa','isso','pelo','pela','the','and','sao','foi','vai','tem','seu','sua']);
+        function tokensFor(text) {
+            return new Set(normalizeForMatch(text).split(' ').filter(w => w.length >= 3 && !STOPWORDS.has(w)));
+        }
+
+        function textsMatch(a, b) {
+            if (a.norm && b.norm && a.norm.slice(0, 40) === b.norm.slice(0, 40) && a.norm.length >= 15) return true;
+            if (a.tokens.size < 3 || b.tokens.size < 3) return a.norm !== '' && a.norm === b.norm;
+            let inter = 0; a.tokens.forEach(t => { if (b.tokens.has(t)) inter++; });
+            // coeficiente de sobreposição: tolera o texto truncado/encurtado do X
+            return inter / Math.min(a.tokens.size, b.tokens.size) >= 0.6;
+        }
+
+        const GROUP_WINDOW_MS = 36 * 60 * 60 * 1000; // posts da mesma peça com até 36h de diferença
+
+        function buildCrossPlatformGroups(allPosts) {
+            const sorted = [...allPosts].sort((a, b) => (a.date?.getTime() || 0) - (b.date?.getTime() || 0) || a.internalId.localeCompare(b.internalId));
+            const groups = [];
+            const seenIds = new Set();
+
+            sorted.forEach(item => {
+                if (seenIds.has(item.internalId)) return; // segurança extra contra duplicados
+                seenIds.add(item.internalId);
+
+                const t = item.date ? item.date.getTime() : 0;
+                const sig = { norm: normalizeForMatch(item.desc === 'Post sem texto' ? '' : item.desc), tokens: tokensFor(item.desc === 'Post sem texto' ? '' : item.desc) };
+                let target = null;
+
+                if (sig.norm) {
+                    let bestScore = -Infinity;
+                    for (let i = groups.length - 1; i >= 0; i--) {
+                        const g = groups[i];
+                        if (t - g._lastTime > GROUP_WINDOW_MS) break; // ordenado por data: dali pra trás só é mais antigo
+                        if (g.platforms.has(item.platform)) continue;    // o mesmo grupo não recebe 2 posts da mesma rede
+                        if (Math.abs(t - g._firstTime) > GROUP_WINDOW_MS) continue;
+                        if (!g._sigs.some(s => textsMatch(s, sig))) continue;
+                        const score = -Math.abs(t - g._firstTime);
+                        if (score > bestScore) { bestScore = score; target = g; }
+                    }
+                }
+
+                if (!target) {
+                    target = { id: 'g_' + item.internalId.replace(/[^A-Za-z0-9_]/g, '_'), desc: item.desc, platforms: new Set(), accounts: new Set(), primaryAccounts: new Set(), origins: new Set(), types: new Set(), rawIds: new Set(), links: {}, byPlatform: {}, hashtags: new Map(), views: 0, likes: 0, comments: 0, shares: 0, retweets: 0, saves: 0, totalInteracoes: 0, date: t, _firstTime: t, _lastTime: t, _sigs: [] };
+                    groups.push(target);
+                }
+
+                target._sigs.push(sig);
+                target._lastTime = Math.max(target._lastTime, t);
+                if ((item.desc || '').length > (target.desc || '').length && item.desc !== 'Post sem texto') target.desc = item.desc; // texto mais completo
+                target.rawIds.add(item.internalId);
+                target.platforms.add(item.platform); target.accounts.add(item.account); target.origins.add(item.originFolder);
+                if (item.primaryAccount) target.primaryAccounts.add(item.primaryAccount);
+                target.types.add(item.type); target.links[item.platform] = item.url;
+                target.byPlatform[item.platform] = { views: item.views, likes: item.likes, comments: item.comments, shares: item.shares, retweets: item.retweets, saves: item.saves, totalInteracoes: item.totalInteracoes };
+                (String(item.desc || '').match(/#[\wÀ-ÿ]+/g) || []).forEach(tag => {
+                    const k = tag.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                    if (!target.hashtags.has(k)) target.hashtags.set(k, tag);
+                });
+                target.views += item.views; target.likes += item.likes; target.comments += item.comments; target.shares += item.shares; target.retweets += item.retweets; target.saves += item.saves; target.totalInteracoes += item.totalInteracoes;
+                if (t > target.date) target.date = t;
+            });
+
+            groups.forEach(g => { delete g._sigs; delete g._firstTime; delete g._lastTime; });
+            return groups;
         }
 
         function applyFiltersAndGroup() {
-            const groups = {}; const allPosts = [];
+            const allPosts = [];
             activePlatforms.forEach(plat => { allPosts.push(...uploadedData[plat]); });
 
-            allPosts.forEach(item => {
-                let baseKey = generateIntelligentGroupKey(item.desc, item.date);
-                let key = baseKey; let counter = 1;
-                while (groups[key] && groups[key].platforms.has(item.platform)) { key = baseKey + '_' + counter; counter++; }
-                
-                if (!groups[key]) {
-                    groups[key] = { id: key, desc: item.desc, platforms: new Set(), accounts: new Set(), primaryAccounts: new Set(), origins: new Set(), types: new Set(), rawIds: new Set(), links: {}, views: 0, likes: 0, comments: 0, shares: 0, retweets: 0, saves: 0, totalInteracoes: 0, date: item.date ? item.date.getTime() : 0 };
-                }
-
-                groups[key].rawIds.add(item.internalId);
-                groups[key].platforms.add(item.platform); groups[key].accounts.add(item.account); groups[key].origins.add(item.originFolder);
-                if (item.primaryAccount) groups[key].primaryAccounts.add(item.primaryAccount);
-                groups[key].types.add(item.type); groups[key].links[item.platform] = item.url;
-                groups[key].views += item.views; groups[key].likes += item.likes; groups[key].comments += item.comments; groups[key].shares += item.shares; groups[key].retweets += item.retweets; groups[key].saves += item.saves; groups[key].totalInteracoes += item.totalInteracoes;
-                if (item.date && item.date.getTime() > groups[key].date) groups[key].date = item.date.getTime();
-            });
+            const groupList = buildCrossPlatformGroups(allPosts);
 
             const search = cleanTextContent(document.getElementById('searchInput').value).replace(/\s+/g, '');
             const sortBy = document.getElementById('sortOrder').value; const formatSel = document.getElementById('formatFilter').value; const accountSel = document.getElementById('accountFilter').value;
@@ -916,7 +1165,7 @@
             const startDate = startStr ? new Date(startStr + 'T00:00:00').getTime() : 0; const endDate = endStr ? new Date(endStr + 'T23:59:59').getTime() : new Date().getTime();
 
             const finalData = [];
-            Object.values(groups).forEach(g => {
+            groupList.forEach(g => {
                 let finalType = g.types.has('Vídeo') ? 'Vídeo' : (g.types.has('Carrossel') ? 'Carrossel' : 'Imagem'); g.types = new Set([finalType]);
                 const cleanGroupDesc = cleanTextContent(g.desc).replace(/\s+/g, '');
 
@@ -953,29 +1202,10 @@
         }
 
         function applyPetrobrasFilters() {
-            const groups = {}; 
             const allPosts = [];
             activePlatformsP.forEach(plat => { allPosts.push(...uploadedData[plat]); });
 
-            allPosts.forEach(item => {
-                let cleanDesc = cleanTextContent(item.desc);
-                if (!cleanDesc.includes('petrobras')) return; 
-
-                let baseKey = generateIntelligentGroupKey(item.desc, item.date);
-                let key = baseKey; let counter = 1;
-                while (groups[key] && groups[key].platforms.has(item.platform)) { key = baseKey + '_' + counter; counter++; }
-                
-                if (!groups[key]) {
-                    groups[key] = { id: key, desc: item.desc, platforms: new Set(), accounts: new Set(), primaryAccounts: new Set(), origins: new Set(), types: new Set(), rawIds: new Set(), links: {}, views: 0, likes: 0, comments: 0, shares: 0, retweets: 0, saves: 0, totalInteracoes: 0, date: item.date ? item.date.getTime() : 0 };
-                }
-
-                groups[key].rawIds.add(item.internalId);
-                groups[key].platforms.add(item.platform); groups[key].accounts.add(item.account); groups[key].origins.add(item.originFolder);
-                if (item.primaryAccount) groups[key].primaryAccounts.add(item.primaryAccount);
-                groups[key].types.add(item.type); groups[key].links[item.platform] = item.url;
-                groups[key].views += item.views; groups[key].likes += item.likes; groups[key].comments += item.comments; groups[key].shares += item.shares; groups[key].retweets += item.retweets; groups[key].saves += item.saves; groups[key].totalInteracoes += item.totalInteracoes;
-                if (item.date && item.date.getTime() > groups[key].date) groups[key].date = item.date.getTime();
-            });
+            const groupList = buildCrossPlatformGroups(allPosts.filter(item => cleanTextContent(item.desc).includes('petrobras')));
 
             const search = cleanTextContent(document.getElementById('p-searchInput').value).replace(/\s+/g, '');
             const sortBy = document.getElementById('p-sortOrder').value; 
@@ -987,7 +1217,7 @@
             const endDate = endStr ? new Date(endStr + 'T23:59:59').getTime() : new Date().getTime();
 
             const finalData = [];
-            Object.values(groups).forEach(g => {
+            groupList.forEach(g => {
                 let finalType = g.types.has('Vídeo') ? 'Vídeo' : (g.types.has('Carrossel') ? 'Carrossel' : 'Imagem'); g.types = new Set([finalType]);
                 
                 if (g.date < startDate || g.date > endDate) return;
@@ -1018,7 +1248,7 @@
         // NOVO: Função para checar se o grupo está excluído
         function isGroupExcluded(g) {
             if(!g || !g.rawIds || g.rawIds.size === 0) return false;
-            return excludedRawIds.has(Array.from(g.rawIds)[0]);
+            return Array.from(g.rawIds).every(id => excludedRawIds.has(id));
         }
 
         // NOVO: Alternar a exclusão de um post
@@ -1027,7 +1257,7 @@
             let group = dataset.find(g => g.id === groupId);
             if (!group) return;
 
-            let isCurrentlyExcluded = excludedRawIds.has(Array.from(group.rawIds)[0]);
+            let isCurrentlyExcluded = isGroupExcluded(group);
 
             if (isCurrentlyExcluded) {
                 group.rawIds.forEach(id => excludedRawIds.delete(id));
@@ -1212,11 +1442,11 @@
                         <div class="flex gap-1.5 mr-1 text-white">
                             ${plats.map(p => `<a href="${item.links[p] || '#'}" target="_blank" title="Ver no ${p}" class="inline-flex items-center justify-center w-7 h-7 rounded-lg plat-bg-${p} shadow-sm hover:opacity-80 transition text-white ${isExcluded ? 'grayscale' : ''}">${getPlatformSVG(p, "w-4 h-4 text-white")}</a>`).join('')}
                         </div>
-                        <span class="inline-block text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">@${Array.from(item.accounts).join(', @')}</span>
+                        <span class="inline-block text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">@${escapeHtml(Array.from(item.accounts).join(', @'))}</span>
                         <span class="inline-block text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">${Array.from(item.types).join(' / ')}</span>
                         ${isExcluded ? `<span class="inline-block text-[10px] font-black uppercase text-rose-600 bg-rose-100 px-2 py-1 rounded-lg border border-rose-200 ml-auto">Excluído das Contagens</span>` : ''}
                     </div>
-                    <p class="text-xs sm:text-sm font-medium line-clamp-3 ${isExcluded ? 'text-slate-500' : 'text-slate-800'} mt-2 pr-4 leading-relaxed">${item.desc}</p>
+                    <p class="text-xs sm:text-sm font-medium line-clamp-3 ${isExcluded ? 'text-slate-500' : 'text-slate-800'} mt-2 pr-4 leading-relaxed">${escapeHtml(item.desc)}</p>
                     <div class="flex flex-wrap gap-3 sm:gap-6 pt-4 border-t border-slate-100 mt-4 items-center">
                         ${metricsHtml}
                     </div>
@@ -1347,7 +1577,7 @@
             Object.values(uploadedData).forEach(arr => allPosts.push(...arr));
             const monthsSet = new Set();
             allPosts.forEach(item => {
-                if (item.date && !isNaN(item.date.getTime())) {
+                if (item.date && !isNaN(item.date.getTime()) && item.date.getFullYear() > 2000) {
                     const d = new Date(item.date);
                     const y = d.getFullYear();
                     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -1355,6 +1585,7 @@
                 }
             });
             const sortedMonths = Array.from(monthsSet).sort();
+            const prevSel = { monthA: document.getElementById('monthA').value, monthB: document.getElementById('monthB').value, formatMonthSelect: document.getElementById('formatMonthSelect').value, socialMonthSelect: document.getElementById('socialMonthSelect').value };
             let html = sortedMonths.map(m => `<option value="${m}">${getMonthLabel(m)}</option>`).join('');
             if (html === '') html = '<option value="">Sem dados</option>';
             
@@ -1372,6 +1603,9 @@
                 document.getElementById('monthA').value = sortedMonths[0];
                 document.getElementById('monthB').value = sortedMonths[0];
             }
+            Object.entries(prevSel).forEach(([id, val]) => {
+                if (val && (val === 'todos' || sortedMonths.includes(val))) document.getElementById(id).value = val;
+            });
         }
 
         function changeTimelineMode() {
@@ -1459,6 +1693,7 @@
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { title: function() { return ''; }, label: function(context) { return context.raw.toLocaleString('pt-BR'); } } } }, scales: { y: { grid: { display: false }, ticks: { callback: formatYAxisLabel } } } }
             });
 
+            renderIntelligenceExtras();
             let diff1 = valA > 0 ? (((valB - valA) / valA) * 100).toFixed(1) : 0;
             document.getElementById('period-summary-box').innerHTML = `
                 <div class="flex flex-col justify-center items-center w-full space-y-2">
@@ -1720,6 +1955,308 @@
                 `;
             });
             document.getElementById('monthly-cards-grid').innerHTML = cardsHtml;
+            lucide.createIcons();
+        }
+
+
+        // ===================== INTELIGÊNCIA: NOVAS SEÇÕES =====================
+        let bestFormatTab = 'Todos';
+        let outlierTab = 'acima';
+        let insightsShowAll = false;
+        const INSIGHTS_VISIBLE = 6;
+        const PLAT_NAMES = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', x: 'X' };
+        const PLAT_COLORS = { instagram: '#c13584', facebook: '#1877F2', tiktok: '#ff0050', x: '#0f1419' };
+        const FORMAT_PLURAL = { 'Vídeo': 'vídeos', 'Carrossel': 'carrosséis', 'Imagem': 'imagens' };
+
+        function setBestFormatTab(f) { bestFormatTab = f; renderIntelligenceExtras(); }
+        function setOutlierTab(t) { outlierTab = t; renderIntelligenceExtras(); }
+        function toggleAllInsights() { insightsShowAll = !insightsShowAll; renderIntelligenceExtras(); }
+
+        function paintTabs(attr, current) {
+            document.querySelectorAll(`[data-${attr}]`).forEach(b => {
+                b.className = 'intel-tab px-3 py-1.5 rounded-lg text-xs font-bold transition ' +
+                    (b.dataset[attr] === current ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200');
+            });
+        }
+
+        // Mesmos períodos usados no card de comparação (meses, 15D ou 30D)
+        function getComparisonRanges() {
+            const pad = n => String(n).padStart(2, '0');
+            const fmt = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+            if (comparisonMode === '15d' || comparisonMode === '30d') {
+                const days = comparisonMode === '15d' ? 15 : 30;
+                const bEnd = new Date(); bEnd.setHours(23, 59, 59, 999);
+                const bStart = new Date(bEnd); bStart.setDate(bEnd.getDate() - days + 1); bStart.setHours(0, 0, 0, 0);
+                const aEnd = new Date(bStart); aEnd.setDate(bStart.getDate() - 1); aEnd.setHours(23, 59, 59, 999);
+                const aStart = new Date(aEnd); aStart.setDate(aEnd.getDate() - days + 1); aStart.setHours(0, 0, 0, 0);
+                return { A: { start: aStart.getTime(), end: aEnd.getTime(), label: `${fmt(aStart)} a ${fmt(aEnd)}` },
+                         B: { start: bStart.getTime(), end: bEnd.getTime(), label: `${fmt(bStart)} a ${fmt(bEnd)}` } };
+            }
+            const mA = document.getElementById('monthA').value, mB = document.getElementById('monthB').value;
+            if (!mA || !mB) return null;
+            const monthRange = ym => { const [y, m] = ym.split('-').map(Number); return { start: new Date(y, m - 1, 1).getTime(), end: new Date(y, m, 0, 23, 59, 59, 999).getTime() }; };
+            const A = { ...monthRange(mA), label: getMonthLabel(mA) }, B = { ...monthRange(mB), label: getMonthLabel(mB) };
+            // Mês atual ainda em curso: compara com o mesmo intervalo de dias do mês anterior (como no card de comparação)
+            const now = new Date();
+            const [yB, mBn] = mB.split('-').map(Number);
+            if (yB === now.getFullYear() && mBn === now.getMonth() + 1 && now.getDate() < 28) {
+                const [yA, mAn] = mA.split('-').map(Number);
+                A.end = Math.min(A.end, new Date(yA, mAn - 1, now.getDate(), 23, 59, 59, 999).getTime());
+                A.label += ` (até dia ${now.getDate()})`;
+            }
+            return { A, B };
+        }
+
+        function metricOf(obj, metric) {
+            if (!obj) return 0;
+            return metric === 'shares_retweets' ? (obj.shares || 0) + (obj.retweets || 0) : (obj[metric] || 0);
+        }
+        function formatOf(g) { return g.types.has('Vídeo') ? 'Vídeo' : (g.types.has('Carrossel') ? 'Carrossel' : 'Imagem'); }
+        function pctChange(b, a) { return a > 0 ? ((b - a) / a) * 100 : null; }
+        function fmtPct(v, digits = 1) { if (v === null || !isFinite(v)) return '—'; return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(digits).replace('.', ',') + '%'; }
+        function fmtAbsPct(v, digits = 1) { return Math.abs(v).toFixed(digits).replace('.', ',') + '%'; }
+        function fmtPP(v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.', ',') + ' p.p.'; }
+        function fmtNum(v) { return formatRealCompact(v); }
+        function fmtX(v) { return v.toFixed(1).replace('.', ',') + '×'; }
+        function median(arr) { if (!arr.length) return 0; const s = [...arr].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+        function metricLabel() { const el = document.getElementById('globalAnalMetric'); return el.options[el.selectedIndex].text.toLowerCase(); }
+        function shortDesc(desc, n = 60) { const t = String(desc || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+
+        function getAnalysisGroups() {
+            let raw = []; Object.values(uploadedData).forEach(arr => raw.push(...arr));
+            raw = filterDataByAccount(raw, document.getElementById('globalAnalAcc').value).filter(p => !excludedRawIds.has(p.internalId));
+            return buildCrossPlatformGroups(raw);
+        }
+
+        function statsFor(groups, metric) {
+            const total = groups.reduce((s, g) => s + metricOf(g, metric), 0);
+            const views = groups.reduce((s, g) => s + g.views, 0);
+            const inter = groups.reduce((s, g) => s + g.totalInteracoes, 0);
+            const byNet = {}, byFormat = {}, byTag = {};
+            groups.forEach(g => {
+                Object.entries(g.byPlatform).forEach(([p, m]) => {
+                    byNet[p] = byNet[p] || { total: 0, posts: 0, views: 0, inter: 0 };
+                    byNet[p].total += metricOf(m, metric); byNet[p].posts++; byNet[p].views += m.views; byNet[p].inter += m.totalInteracoes;
+                });
+                const f = formatOf(g); byFormat[f] = byFormat[f] || { total: 0, posts: 0, values: [] };
+                byFormat[f].total += metricOf(g, metric); byFormat[f].posts++; byFormat[f].values.push(metricOf(g, metric));
+                g.hashtags.forEach((label, k) => { byTag[k] = byTag[k] || { label, total: 0, posts: 0 }; byTag[k].total += metricOf(g, metric); byTag[k].posts++; });
+            });
+            return { posts: groups.length, total, avg: groups.length ? total / groups.length : 0, views, inter, rate: views > 0 ? inter / views * 100 : null, byNet, byFormat, byTag };
+        }
+
+        // ---------- Regras de destaque ----------
+        // Cada regra só gera destaque com amostra mínima; o peso define a ordem de exibição.
+        function buildInsights(gA, gB, metric) {
+            const out = []; const ml = metricLabel();
+            const A = statsFor(gA, metric), B = statsFor(gB, metric);
+            const push = (tone, text, weight) => out.push({ tone, text, weight });
+            if (B.posts === 0) return out;
+
+            // 1. Total e média por post
+            const pTot = pctChange(B.total, A.total), pAvg = pctChange(B.avg, A.avg);
+            if (pTot !== null && A.posts >= 3 && B.posts >= 3) {
+                if (pTot > 0 && pAvg < -5 && B.posts > A.posts)
+                    push('down', `O total de ${ml} subiu ${fmtAbsPct(pTot)}, mas porque houve mais posts (${B.posts} contra ${A.posts}). A média por post caiu ${fmtAbsPct(pAvg)}.`, Math.abs(pAvg) + 25);
+                else if (pTot < 0 && pAvg > 5 && B.posts < A.posts)
+                    push('up', `O total de ${ml} caiu ${fmtAbsPct(pTot)} com menos posts (${B.posts} contra ${A.posts}), mas a média por post subiu ${fmtAbsPct(pAvg)}.`, Math.abs(pAvg) + 25);
+                else
+                    push(pTot >= 0 ? 'up' : 'down', `Total de ${ml}: ${fmtNum(B.total)} (${fmtPct(pTot)}). Média por post: ${fmtNum(B.avg)} (${fmtPct(pAvg)}).`, Math.min(Math.abs(pTot), 80) + 10);
+            }
+
+            // 2. Variação por rede
+            Object.keys(PLAT_NAMES).forEach(p => {
+                const a = A.byNet[p], b = B.byNet[p];
+                if (!a || !b || a.posts < 2 || b.posts < 2) return;
+                const pc = pctChange(b.total, a.total); if (pc === null || Math.abs(pc) < 15) return;
+                push(pc >= 0 ? 'up' : 'down', `${PLAT_NAMES[p]}: ${ml} ${pc >= 0 ? 'subiram' : 'caíram'} ${fmtAbsPct(pc)} (${fmtNum(b.total)} contra ${fmtNum(a.total)}).`, Math.min(Math.abs(pc), 100) * 0.6);
+            });
+
+            // 3. Comparação entre formatos no período atual
+            const fmts = Object.entries(B.byFormat).filter(([, v]) => v.posts >= 3).map(([f, v]) => ({ f, avg: v.total / v.posts }));
+            if (fmts.length >= 2) {
+                fmts.sort((a, b) => b.avg - a.avg);
+                const best = fmts[0], worst = fmts[fmts.length - 1];
+                if (worst.avg > 0 && best.avg / worst.avg >= 1.3)
+                    push('neutral', `${FORMAT_PLURAL[best.f][0].toUpperCase() + FORMAT_PLURAL[best.f].slice(1)} tiveram ${fmtX(best.avg / worst.avg)} mais ${ml} por post que ${FORMAT_PLURAL[worst.f]}.`, Math.min((best.avg / worst.avg - 1) * 25, 60));
+            }
+
+            // 4. Mudança no mix de formatos
+            ['Vídeo', 'Carrossel', 'Imagem'].forEach(f => {
+                if (A.posts < 5 || B.posts < 5) return;
+                const sa = (A.byFormat[f]?.posts || 0) / A.posts * 100, sb = (B.byFormat[f]?.posts || 0) / B.posts * 100;
+                if (Math.abs(sb - sa) >= 12) push('neutral', `${FORMAT_PLURAL[f][0].toUpperCase() + FORMAT_PLURAL[f].slice(1)} passaram a ser ${Math.round(sb)}% dos posts (${fmtPP(sb - sa)}).`, Math.abs(sb - sa) * 0.8);
+            });
+
+            // 5. Melhor post atual x anterior
+            const top = arr => arr.reduce((m, g) => (!m || metricOf(g, metric) > metricOf(m, metric)) ? g : m, null);
+            const tA = top(gA), tB = top(gB);
+            if (tA && tB) {
+                const pc = pctChange(metricOf(tB, metric), metricOf(tA, metric));
+                if (pc !== null) push(pc >= 0 ? 'up' : 'down', `O melhor post do período ("${escapeHtml(shortDesc(tB.desc, 50))}") teve ${fmtNum(metricOf(tB, metric))} de ${ml}, ${fmtPct(pc)} em relação ao melhor do período anterior.`, Math.min(Math.abs(pc), 100) * 0.5 + 10);
+            }
+
+            // 6. Concentração nos maiores posts
+            if (B.posts >= 10 && B.total > 0) {
+                const top3 = [...gB].sort((a, b) => metricOf(b, metric) - metricOf(a, metric)).slice(0, 3).reduce((s, g) => s + metricOf(g, metric), 0);
+                const share = top3 / B.total * 100;
+                if (share >= 35) push('neutral', `Os 3 maiores posts concentraram ${Math.round(share)}% de todas as ${ml} do período, entre ${B.posts} publicações.`, share - 20);
+            }
+
+            // 7. Posts fora da curva
+            const outl = findOutliers(gB, metric);
+            if (outl.above.length) push('up', `${outl.above.length} ${outl.above.length === 1 ? 'post ficou' : 'posts ficaram'} mais de 2× acima da mediana do próprio formato. O maior chegou a ${fmtX(outl.above[0].ratio)}.`, 20 + outl.above.length * 2);
+
+            // 8. Hashtag com maior média e 9. hashtag que mais cresceu
+            const tagsB = Object.entries(B.byTag).filter(([, v]) => v.posts >= 3).map(([k, v]) => ({ k, ...v, avg: v.total / v.posts }));
+            if (tagsB.length >= 2) {
+                tagsB.sort((a, b) => b.avg - a.avg);
+                push('neutral', `${escapeHtml(tagsB[0].label)} teve a maior média por post (${fmtNum(tagsB[0].avg)} de ${ml}, em ${tagsB[0].posts} posts).`, 22);
+                const grow = tagsB.map(t => { const a = A.byTag[t.k]; return a && a.posts >= 2 ? { ...t, pc: pctChange(t.avg, a.total / a.posts) } : null; }).filter(x => x && x.pc !== null && Math.abs(x.pc) >= 25).sort((a, b) => Math.abs(b.pc) - Math.abs(a.pc));
+                if (grow.length) push(grow[0].pc >= 0 ? 'up' : 'down', `A média de ${escapeHtml(grow[0].label)} ${grow[0].pc >= 0 ? 'subiu' : 'caiu'} ${fmtAbsPct(grow[0].pc)} em relação ao período anterior.`, Math.min(Math.abs(grow[0].pc), 100) * 0.35);
+            }
+
+            // 10. Participação de cada rede no total
+            if (B.total > 0) {
+                const nets = Object.entries(B.byNet).sort((a, b) => b[1].total - a[1].total);
+                if (nets.length >= 2) {
+                    const [p, v] = nets[0]; const sb = v.total / B.total * 100;
+                    const sa = A.total > 0 && A.byNet[p] ? A.byNet[p].total / A.total * 100 : null;
+                    push('neutral', `${PLAT_NAMES[p]} respondeu por ${Math.round(sb)}% das ${ml} do período${sa !== null ? ` (${fmtPP(sb - sa)})` : ''}.`, 15 + (sa !== null ? Math.abs(sb - sa) : 0));
+                }
+            }
+
+            // 11. Taxa de engajamento geral e 12. rede mais engajada
+            if (A.rate !== null && B.rate !== null && A.posts >= 3) {
+                const d = B.rate - A.rate;
+                if (Math.abs(d) >= 0.3) push(d >= 0 ? 'up' : 'down', `Taxa de engajamento (interações ÷ views): ${B.rate.toFixed(1).replace('.', ',')}% (${fmtPP(d)}).`, Math.abs(d) * 12);
+            }
+            const rates = Object.entries(B.byNet).filter(([, v]) => v.views > 0 && v.posts >= 3).map(([p, v]) => ({ p, r: v.inter / v.views * 100 })).sort((a, b) => b.r - a.r);
+            if (rates.length >= 2 && rates[0].r > rates[rates.length - 1].r * 1.5)
+                push('neutral', `${PLAT_NAMES[rates[0].p]} teve a maior taxa de engajamento (${rates[0].r.toFixed(1).replace('.', ',')}%), contra ${rates[rates.length - 1].r.toFixed(1).replace('.', ',')}% no ${PLAT_NAMES[rates[rates.length - 1].p]}.`, 14);
+
+            // 13. Volume de publicações
+            const pPosts = pctChange(B.posts, A.posts);
+            if (pPosts !== null && Math.abs(pPosts) >= 25 && A.posts >= 3)
+                push('neutral', `Volume de publicações: ${B.posts} conteúdos (${fmtPct(pPosts, 0)} em relação ao período anterior).`, Math.min(Math.abs(pPosts), 80) * 0.3);
+
+            return out.sort((a, b) => b.weight - a.weight);
+        }
+
+        function findOutliers(groups, metric) {
+            const byF = {};
+            groups.forEach(g => { const f = formatOf(g); (byF[f] = byF[f] || []).push(g); });
+            const above = [], below = [];
+            Object.entries(byF).forEach(([f, list]) => {
+                if (list.length < 4) return;
+                const med = median(list.map(g => metricOf(g, metric))); if (med <= 0) return;
+                list.forEach(g => {
+                    const ratio = metricOf(g, metric) / med;
+                    if (ratio >= 2) above.push({ g, f, ratio, med });
+                    else if (ratio <= 0.5) below.push({ g, f, ratio, med });
+                });
+            });
+            return { above: above.sort((a, b) => b.ratio - a.ratio), below: below.sort((a, b) => a.ratio - b.ratio) };
+        }
+
+        function platIconLinks(g) {
+            return Array.from(g.platforms).map(p => `<a href="${escapeHtml(g.links[p] || '#')}" target="_blank" rel="noopener" title="Abrir no ${PLAT_NAMES[p]}" class="inline-flex items-center justify-center w-6 h-6 rounded-md plat-bg-${p} text-white hover:opacity-80">${getPlatformSVG(p, 'w-3.5 h-3.5 text-white')}</a>`).join('');
+        }
+
+        function bestPostCard(g, label, metric, accent) {
+            if (!g) return `<div class="flex-1 p-5 rounded-2xl border border-dashed border-slate-200 text-center text-sm text-slate-400 flex items-center justify-center min-h-[200px]">Sem posts deste formato em ${escapeHtml(label)}.</div>`;
+            const d = new Date(g.date);
+            const others = [['views', 'Views'], ['totalInteracoes', 'Interações'], ['likes', 'Curtidas'], ['comments', 'Coment.'], ['shares', 'Compart.']].filter(([k]) => k !== metric);
+            return `<div class="flex-1 p-5 rounded-2xl border ${accent ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-slate-50/60'} space-y-3 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold ${accent ? 'text-indigo-700' : 'text-slate-500'}">${escapeHtml(label)}</span>
+                    <span class="text-xs text-slate-400">${d.toLocaleDateString('pt-BR')} · ${formatOf(g)}</span>
+                </div>
+                <div class="flex gap-1.5">${platIconLinks(g)}</div>
+                <p class="text-sm text-slate-700 line-clamp-4 leading-relaxed">${escapeHtml(g.desc)}</p>
+                <p class="text-3xl font-black ${accent ? 'text-indigo-700' : 'text-slate-700'}">${metricOf(g, metric).toLocaleString('pt-BR')} <span class="text-xs font-semibold text-slate-400">${escapeHtml(metricLabel())}</span></p>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">${others.map(([k, l]) => `<span>${l}: <b class="text-slate-700">${fmtNum(g[k] || 0)}</b></span>`).join('')}</div>
+            </div>`;
+        }
+
+        function renderIntelligenceExtras() {
+            const box = document.getElementById('intel-insights'); if (!box) return;
+            paintTabs('best', bestFormatTab); paintTabs('outlier', outlierTab);
+            const ranges = getComparisonRanges();
+            const metric = document.getElementById('globalAnalMetric').value;
+            const empty = msg => `<p class="text-sm text-slate-400 py-6 text-center">${msg}</p>`;
+            if (!ranges) { box.innerHTML = empty('Carregue os relatórios para gerar os destaques.'); return; }
+
+            document.querySelectorAll('.intel-period-label').forEach(el => el.textContent = `${ranges.B.label} contra ${ranges.A.label}`);
+            const groups = getAnalysisGroups();
+            const inR = r => groups.filter(g => g.date >= r.start && g.date <= r.end);
+            const gA = inR(ranges.A), gB = inR(ranges.B);
+
+            // Destaques
+            const insights = buildInsights(gA, gB, metric);
+            const tone = { up: ['trending-up', 'text-emerald-600 bg-emerald-50 border-emerald-100'], down: ['trending-down', 'text-rose-600 bg-rose-50 border-rose-100'], neutral: ['lightbulb', 'text-indigo-600 bg-indigo-50 border-indigo-100'] };
+            const visible = insightsShowAll ? insights : insights.slice(0, INSIGHTS_VISIBLE);
+            box.innerHTML = visible.length ? visible.map(i => `<div class="flex items-start gap-3 p-4 rounded-xl border border-slate-200/80 bg-white">
+                    <div class="w-8 h-8 rounded-lg border flex items-center justify-center flex-shrink-0 ${tone[i.tone][1]}"><i data-lucide="${tone[i.tone][0]}" class="w-4 h-4"></i></div>
+                    <p class="text-sm text-slate-700 leading-relaxed">${i.text}</p></div>`).join('')
+                : empty('Não há dados suficientes nos dois períodos para gerar destaques.');
+            const tgl = document.getElementById('intel-insights-toggle');
+            if (insights.length > INSIGHTS_VISIBLE) { tgl.classList.remove('hidden'); tgl.textContent = insightsShowAll ? 'Mostrar só os principais' : `Ver todos os ${insights.length} destaques`; }
+            else tgl.classList.add('hidden');
+
+            // Melhor post
+            const byFmt = list => bestFormatTab === 'Todos' ? list : list.filter(g => formatOf(g) === bestFormatTab);
+            const top = list => list.reduce((m, g) => (!m || metricOf(g, metric) > metricOf(m, metric)) ? g : m, null);
+            const bA = top(byFmt(gA)), bB = top(byFmt(gB));
+            let mid = '';
+            if (bA && bB) {
+                const pc = pctChange(metricOf(bB, metric), metricOf(bA, metric));
+                mid = `<div class="flex md:flex-col items-center justify-center gap-1 px-2"><span class="text-[10px] font-bold text-slate-400">Variação</span><span class="text-xl font-black ${pc >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${fmtPct(pc)}</span></div>`;
+            }
+            document.getElementById('best-post-compare').innerHTML = `<div class="flex flex-col md:flex-row gap-4 items-stretch">${bestPostCard(bA, ranges.A.label, metric, false)}${mid}${bestPostCard(bB, ranges.B.label, metric, true)}</div>`;
+
+            // Hashtags
+            const SA = statsFor(gA, metric), SB = statsFor(gB, metric);
+            const tags = Object.entries(SB.byTag).filter(([, v]) => v.posts >= 2).map(([k, v]) => {
+                const a = SA.byTag[k]; const avg = v.total / v.posts;
+                return { label: v.label, posts: v.posts, total: v.total, avg, pc: a && a.posts ? pctChange(avg, a.total / a.posts) : null };
+            }).sort((a, b) => b.avg - a.avg).slice(0, 12);
+            document.getElementById('intel-hashtags').innerHTML = tags.length ? `<table class="w-full text-sm">
+                <thead><tr class="text-left text-xs text-slate-400 border-b border-slate-100"><th class="py-2 pr-2 font-semibold">Hashtag</th><th class="py-2 px-2 font-semibold text-right">Posts</th><th class="py-2 px-2 font-semibold text-right">Média</th><th class="py-2 px-2 font-semibold text-right">Total</th><th class="py-2 pl-2 font-semibold text-right">vs anterior</th></tr></thead>
+                <tbody>${tags.map(t => `<tr class="border-b border-slate-50 last:border-0">
+                    <td class="py-2 pr-2 font-semibold text-indigo-700 whitespace-nowrap">${escapeHtml(t.label)}</td>
+                    <td class="py-2 px-2 text-right text-slate-600">${t.posts}</td>
+                    <td class="py-2 px-2 text-right font-bold text-slate-800">${fmtNum(t.avg)}</td>
+                    <td class="py-2 px-2 text-right text-slate-600">${fmtNum(t.total)}</td>
+                    <td class="py-2 pl-2 text-right font-semibold ${t.pc === null ? 'text-slate-400' : (t.pc >= 0 ? 'text-emerald-600' : 'text-rose-600')}">${t.pc === null ? 'nova' : fmtPct(t.pc, 0)}</td></tr>`).join('')}</tbody></table>`
+                : empty('Nenhuma hashtag com pelo menos 2 posts no período atual.');
+
+            // Fora da curva
+            const outl = findOutliers(gB, metric); const list = (outlierTab === 'acima' ? outl.above : outl.below).slice(0, 6);
+            document.getElementById('intel-outliers').innerHTML = list.length ? list.map(o => `<div class="flex items-center gap-3 p-3 rounded-xl border border-slate-200/80">
+                    <div class="text-center w-16 flex-shrink-0"><p class="text-lg font-black ${outlierTab === 'acima' ? 'text-emerald-600' : 'text-rose-600'}">${fmtX(o.ratio)}</p><p class="text-[10px] text-slate-400">da mediana</p></div>
+                    <div class="min-w-0 flex-1"><p class="text-sm text-slate-700 truncate">${escapeHtml(shortDesc(o.g.desc, 90))}</p>
+                    <p class="text-xs text-slate-400">${o.f} · ${fmtNum(metricOf(o.g, metric))} de ${escapeHtml(metricLabel())} (mediana ${fmtNum(o.med)}) · ${new Date(o.g.date).toLocaleDateString('pt-BR')}</p></div>
+                    <div class="flex gap-1 flex-shrink-0">${platIconLinks(o.g)}</div></div>`).join('')
+                : empty(outlierTab === 'acima' ? 'Nenhum post passou de 2× a mediana do formato.' : 'Nenhum post ficou abaixo de metade da mediana do formato.');
+
+            // Contribuição por rede
+            const totalB = SB.total;
+            document.getElementById('intel-network-share').innerHTML = totalB > 0 ? Object.entries(SB.byNet).sort((a, b) => b[1].total - a[1].total).map(([p, v]) =>
+                `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700"><span class="w-2.5 h-2.5 rounded-full" style="background:${PLAT_COLORS[p]}"></span>${PLAT_NAMES[p]} ${Math.round(v.total / totalB * 100)}%</span>`).join('') : '';
+            const top10 = [...gB].sort((a, b) => metricOf(b, metric) - metricOf(a, metric)).slice(0, 10);
+            if (chartsInstances['contrib']) chartsInstances['contrib'].destroy();
+            chartsInstances['contrib'] = new Chart(document.getElementById('chartNetworkContribution'), {
+                type: 'bar',
+                data: {
+                    labels: top10.map(g => shortDesc(g.desc, 38)),
+                    datasets: Object.keys(PLAT_NAMES).map(p => ({ label: PLAT_NAMES[p], data: top10.map(g => metricOf(g.byPlatform[p], metric)), backgroundColor: PLAT_COLORS[p], borderRadius: 3 })).filter(ds => ds.data.some(v => v > 0))
+                },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+                        tooltip: { callbacks: { title: items => shortDesc(top10[items[0].dataIndex].desc, 90), label: c => { const tot = metricOf(top10[c.dataIndex], metric); return ` ${c.dataset.label}: ${c.raw.toLocaleString('pt-BR')} (${tot ? Math.round(c.raw / tot * 100) : 0}%)`; } } } },
+                    scales: { x: { stacked: true, grid: { display: false }, ticks: { callback: formatYAxisLabel } }, y: { stacked: true, ticks: { font: { size: 11 } } } } }
+            });
             lucide.createIcons();
         }
 
