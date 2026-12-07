@@ -855,7 +855,7 @@
                 if (host.includes('tiktok.com')) { const m = path.match(/\/@([^\/]+)/); if (m) return m[1]; } 
                 else if (host.includes('twitter.com') || host.includes('x.com')) { const m = path.match(/^\/([^\/]+)\/status/); if (m) return m[1]; } 
                 else if (host.includes('instagram.com')) { const m = path.match(/^\/([^\/]+)\/(?:p|reel|reels)\//); if (m && !['p','reel','reels'].includes(m[1])) return m[1]; } 
-                else if (host.includes('facebook.com')) { const m = path.match(/^\/([^\/]+)\/(?:videos|posts|reels)\//); if (m && !['watch','groups','profile.php','story.php'].includes(m[1])) return m[1]; }
+                else if (host.includes('facebook.com')) { const m = path.match(/^\/([^\/]+)\/(?:videos|posts|reels)\//); if (m && !/^\d+$/.test(m[1]) && !['watch','groups','profile.php','story.php'].includes(m[1])) return m[1]; } // ID numérico da Página não identifica a conta: usa o nome do CSV
             } catch(e) {} return null;
         }
 
