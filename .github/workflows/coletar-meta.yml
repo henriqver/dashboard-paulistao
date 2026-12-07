@@ -1,0 +1,45 @@
+name: Coletar dados da Meta
+
+on:
+  schedule:
+    # Todo dia às 06:00 UTC = 03:00 em Brasília
+    - cron: "0 6 * * *"
+  workflow_dispatch: # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coletar-meta
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install requests==2.32.3
+
+      - name: Coletar Facebook e Instagram
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+        run: python scripts/coletar_meta.py
+
+      - name: Salvar os CSVs no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898733+github-actions[bot]@users.noreply.github.com"
+          git add dados/facebook dados/instagram
+          if git diff --cached --quiet; then
+            echo "Nenhuma mudança nos dados."
+          else
+            git commit -m "Coleta automática Meta: $(date -u +'%Y-%m-%d')"
+            git push
+          fi
