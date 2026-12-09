@@ -198,8 +198,6 @@ def tipo_fb(post):
 
 
 def link_fb(post):
-    # Mantido como a Meta entrega, para casar com os links das exportações manuais
-    # (o dashboard usa o link para não contar o mesmo post duas vezes).
     return post.get("permalink_url", "")
 
 
@@ -233,10 +231,9 @@ def coletar_facebook(pagina, rotulo_conta, token_pagina, desde):
 def gravar_csv(plataforma, conta, linhas):
     pasta = os.path.join(PASTA_DADOS, plataforma)
     os.makedirs(pasta, exist_ok=True)
-    # Prefixo "api_" separa estes arquivos das exportações manuais.
     caminho = os.path.join(pasta, f"api_{plataforma}_{slug(conta)}.csv")
     linhas.sort(key=lambda l: l["Horário de publicação"], reverse=True)
-    with open(caminho, "w", encoding="utf-8", newline="") as f:  # sem BOM: o leitor do dashboard não espera BOM
+    with open(caminho, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=COLUNAS)
         w.writeheader()
         w.writerows(linhas)
@@ -256,17 +253,25 @@ def main():
     resumo, falhas = [], []
     for pagina in paginas:
         ig = pagina.get("instagram_business_account") or {}
-        # O usuário do Instagram identifica a conta melhor que o nome da Página
-        # (ex.: a Página do Paulistão se chama "Federação Paulista de Futebol - FPF").
         rotulo = ig.get("username") or pagina.get("name")
         token_pagina = pagina.get("access_token") or token
 
-        try:
-            linhas = coletar_facebook(pagina, rotulo, token_pagina, desde)
-            gravar_csv("facebook", rotulo, linhas)
-            resumo.append(f"Facebook  {pagina.get('name')}: {len(linhas)} posts")
-        except ErroGraph as e:
-            falhas.append(f"Facebook  {pagina.get('name')}: {e}")
+        # Tenta com o page token; se falhar (conta em portfólio parceiro pode não
+        # devolver page token válido para published_posts), tenta com o token do sistema.
+        ultimo_erro = None
+        for tk in dict.fromkeys([token_pagina, token]):
+            try:
+                linhas = coletar_facebook(pagina, rotulo, tk, desde)
+                gravar_csv("facebook", rotulo, linhas)
+                resumo.append(f"Facebook  {pagina.get('name')}: {len(linhas)} posts")
+                ultimo_erro = None
+                break
+            except ErroGraph as e:
+                ultimo_erro = e
+        if ultimo_erro is not None:
+            msg = f"Facebook  {pagina.get('name')}: {ultimo_erro}"
+            falhas.append(msg)
+            print(f"::warning::{msg}")
 
         if ig.get("id"):
             try:
@@ -274,14 +279,15 @@ def main():
                 gravar_csv("instagram", ig.get("username", ig["id"]), linhas)
                 resumo.append(f"Instagram @{ig.get('username')}: {len(linhas)} posts")
             except ErroGraph as e:
-                falhas.append(f"Instagram @{ig.get('username')}: {e}")
+                msg = f"Instagram @{ig.get('username')}: {e}"
+                falhas.append(msg)
+                print(f"::warning::{msg}")
 
     print(f"Coleta dos últimos {DIAS} dias (Graph API {GRAPH_VERSION}):")
     for l in resumo:
         print("  OK   ", l)
     for l in falhas:
         print("  FALHA", l)
-    # Falha o job só se nada foi coletado; falhas parciais aparecem no log.
     if not resumo:
         sys.exit(1)
 
