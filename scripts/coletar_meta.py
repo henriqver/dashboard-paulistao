@@ -31,15 +31,12 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PASTA_DADOS = os.path.join(RAIZ, "dados")
 FUSO_BR = timezone(timedelta(hours=-3))
 
-# Colunas idênticas às da exportação do Meta Business Suite (lidas por processMetaCSV)
 COLUNAS = [
     "Horário de publicação", "Data", "Link permanente", "Descrição",
     "Nome de usuário da conta", "Nome da Página", "Tipo de post",
     "Visualizações", "Curtidas", "Comentários", "Compartilhamentos", "Salvamentos",
 ]
 
-# Métricas tentadas em ordem; a Meta renomeia/descontinua métricas com frequência,
-# então usamos a primeira que a API aceitar.
 IG_METRICAS = ["views", "saved", "shares"]
 FB_METRICAS_VIEWS = ["post_media_view", "post_impressions", "post_video_views"]
 
@@ -51,23 +48,22 @@ class ErroGraph(Exception):
 def _token():
     token = os.environ.get("META_TOKEN", "").strip()
     if not token:
-        sys.exit("ERRO: variável META_TOKEN não definida (configure o secret no GitHub).")
+        sys.exit("ERRO: variável META_TOKEN não definida.")
     return token
 
 
 def _limpar(msg):
-    """Remove qualquer token que apareça em mensagens de erro."""
     return re.sub(r"access_token=[^&\s\"']+", "access_token=***", str(msg))
 
 
-def graph_get(caminho, params, token, tentativas=4):
+def graph_get(caminho, params, token, tentativas=3):
     url = caminho if caminho.startswith("http") else f"{GRAPH}/{caminho.lstrip('/')}"
     params = dict(params or {})
     if "access_token=" not in url:
         params["access_token"] = token
     for n in range(tentativas):
         try:
-            r = requests.get(url, params=params, timeout=60)
+            r = requests.get(url, params=params, timeout=20)
         except requests.RequestException as e:
             if n == tentativas - 1:
                 raise ErroGraph(_limpar(e))
@@ -80,17 +76,19 @@ def graph_get(caminho, params, token, tentativas=4):
         except ValueError:
             erro = {"message": r.text[:300]}
         codigo = erro.get("code")
-        # Limite de chamadas ou erro temporário: espera e tenta de novo
+        # Erros de permissão: não adianta retry, falha imediato
+        if r.status_code in (400, 401, 403) or codigo in (100, 190, 200, 210, 230, 299):
+            raise ErroGraph(_limpar(f"{r.status_code} {erro.get('message')} (code {codigo})"))
+        # Limite de chamadas ou erro temporário
         if codigo in (4, 17, 32, 613, 80001, 80002) or erro.get("is_transient") or r.status_code >= 500:
             if n < tentativas - 1:
-                time.sleep(2 ** n * 30)
+                time.sleep(2 ** n * 15)
                 continue
         raise ErroGraph(_limpar(f"{r.status_code} {erro.get('message')} (code {codigo})"))
     raise ErroGraph("falha após várias tentativas")
 
 
 def paginar(caminho, params, token, ate=None, campo_data=None):
-    """Percorre a paginação; para quando os itens ficam mais antigos que `ate`."""
     dados = graph_get(caminho, params, token)
     while True:
         for item in dados.get("data", []):
@@ -105,7 +103,6 @@ def paginar(caminho, params, token, ate=None, campo_data=None):
 
 
 def parse_data(texto):
-    # Formato da Graph API: 2026-12-07T18:00:00+0000
     return datetime.strptime(texto, "%Y-%m-%dT%H:%M:%S%z")
 
 
@@ -119,7 +116,6 @@ def slug(texto):
 
 
 def insights(objeto_id, metricas, token):
-    """Busca métricas uma a uma quando a chamada conjunta falha (métrica inválida)."""
     resultado = {}
     try:
         dados = graph_get(f"{objeto_id}/insights", {"metric": ",".join(metricas)}, token)
@@ -141,15 +137,13 @@ def insights(objeto_id, metricas, token):
 
 
 def numero(v):
-    if isinstance(v, dict):  # algumas métricas vêm quebradas por tipo
+    if isinstance(v, dict):
         return sum(numero(x) for x in v.values())
     try:
         return int(v or 0)
     except (TypeError, ValueError):
         return 0
 
-
-# ---------------------------------------------------------------- Instagram
 
 def tipo_ig(media):
     produto = (media.get("media_product_type") or "").upper()
@@ -184,8 +178,6 @@ def coletar_instagram(ig_id, usuario, token, desde):
         })
     return linhas
 
-
-# ----------------------------------------------------------------- Facebook
 
 def tipo_fb(post):
     anexos = (post.get("attachments") or {}).get("data") or [{}]
@@ -226,8 +218,6 @@ def coletar_facebook(pagina, rotulo_conta, token_pagina, desde):
     return linhas
 
 
-# --------------------------------------------------------------------- Main
-
 def gravar_csv(plataforma, conta, linhas):
     pasta = os.path.join(PASTA_DADOS, plataforma)
     os.makedirs(pasta, exist_ok=True)
@@ -248,7 +238,7 @@ def main():
         "limit": 100,
     }, token))
     if not paginas:
-        sys.exit("ERRO: nenhuma Página atribuída ao usuário do sistema. Confira as atribuições no Business Suite.")
+        sys.exit("ERRO: nenhuma Página atribuída ao usuário do sistema.")
 
     resumo, falhas = [], []
     for pagina in paginas:
@@ -256,8 +246,6 @@ def main():
         rotulo = ig.get("username") or pagina.get("name")
         token_pagina = pagina.get("access_token") or token
 
-        # Tenta com o page token; se falhar (conta em portfólio parceiro pode não
-        # devolver page token válido para published_posts), tenta com o token do sistema.
         ultimo_erro = None
         for tk in dict.fromkeys([token_pagina, token]):
             try:
